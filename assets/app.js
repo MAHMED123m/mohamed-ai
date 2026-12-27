@@ -1,5 +1,6 @@
 (function(){
   const D = window.DATA;
+  const BUILD_VERSION = document.querySelector('meta[name="site-build"]')?.content || '';
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 
@@ -44,7 +45,7 @@
   const latest = () => D.videos.slice(0, 6);
 
   function cardHTML(v) {
-    return `<a class="card" href="watch.html?v=${v.id}" data-search="${escapeAttr((v.title + ' ' + catName(v.cat)).toLowerCase())}">
+    return `<a class="card" href="watch.html?v=${v.id}&b=${BUILD_VERSION}" data-search="${escapeAttr((v.title + ' ' + catName(v.cat)).toLowerCase())}">
       <div class="thumb">
         <img src="${thumb(v)}" onerror="this.src='${fb(v)}'" alt="${escapeAttr(v.title)}" loading="lazy">
         <span class="dur">${fmtDur(v.len)}</span>${isNew(v) ? '<span class="badge-new">جديد</span>' : ''}
@@ -63,7 +64,7 @@
   }
 
   function shortHTML(v) {
-    return `<a class="short-card" href="watch.html?v=${v.id}" data-search="${escapeAttr((v.title + ' ' + catName(v.cat)).toLowerCase())}">
+    return `<a class="short-card" href="watch.html?v=${v.id}&b=${BUILD_VERSION}" data-search="${escapeAttr((v.title + ' ' + catName(v.cat)).toLowerCase())}">
       <img src="${thumb(v)}" onerror="this.src='${fb(v)}'" alt="${escapeAttr(v.title)}" loading="lazy">
       <span class="splay">${playIcon}</span>
       <h4>${escapeHTML(v.title)}</h4>
@@ -215,6 +216,7 @@
   const root = document.getElementById('wiz-body');
   if (!root) return;
   const D = window.DATA;
+  const BUILD_VERSION = document.querySelector('meta[name="site-build"]')?.content || '';
   const escapeHTML = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const by = (id) => D.videos.find((v) => v.id === id);
   const LEVELS = [
@@ -331,7 +333,7 @@
       root.innerHTML = steps(1) + `
         <h2 class="wiz-q">إنت فين دلوقتي في البرمجة؟</h2>
         <div class="wiz-list">` + LEVELS.map((l) => `
-          <a class="wiz-opt" href="?level=${l.id}${goal ? '&goal=' + goal : ''}">
+          <a class="wiz-opt" href="?level=${l.id}${goal ? '&goal=' + goal : ''}&b=${encodeURIComponent(BUILD_VERSION)}">
             <span class="wo-body"><b>${l.name}</b><i>${l.desc}</i></span>
             <span class="wo-arrow">›</span>
           </a>`).join('') + '</div>';
@@ -341,7 +343,7 @@
       root.innerHTML = steps(2) + `
         <h2 class="wiz-q">عايز توصل لإيه؟</h2>
         <div class="wiz-grid">` + GOALS.map((g) => `
-          <a class="wiz-goal" href="?level=${level}&goal=${g.id}">
+          <a class="wiz-goal" href="?level=${level}&goal=${g.id}&b=${encodeURIComponent(BUILD_VERSION)}">
             <span class="tletter">${g.letter}</span><b>${g.name}</b>
           </a>`).join('') + '</div>';
       return;
@@ -359,7 +361,7 @@
       <h2 class="wiz-q">خطتك جاهزة</h2>
       <p class="plan-sub">${vids.length === 1 ? 'فيديو واحد' : (vids.length === 2 ? 'فيديوهين' : (vids.length <= 10 ? vids.length + ' فيديوهات' : vids.length + ' فيديو'))} · حوالي ${fmt(total)} · ابدأ بالفيديو الأول وبعده اللي بعده</p>
       <div class="plan-list">` + vids.map((v, i) => `
-        <a class="plan-step" href="watch.html?v=${v.id}">
+        <a class="plan-step" href="watch.html?v=${v.id}&b=${encodeURIComponent(BUILD_VERSION)}">
           <span class="ps-num">${i + 1}</span>
           <img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt="" loading="lazy">
           <span class="ps-body">
@@ -369,8 +371,8 @@
         </a>`).join('') + `
       </div>
       <div class="plan-actions">
-        <a class="btn btn-p" href="watch.html?v=${ids[0]}">شغّل أول فيديو</a>
-        <a class="btn btn-g" href="plan.html">غيّر الاختيار</a>
+        <a class="btn btn-p" href="watch.html?v=${ids[0]}&b=${encodeURIComponent(BUILD_VERSION)}">شغّل أول فيديو</a>
+        <a class="btn btn-g" href="plan.html?b=${encodeURIComponent(BUILD_VERSION)}">غيّر الاختيار</a>
       </div>`;
   }
   render();
