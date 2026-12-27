@@ -28,6 +28,7 @@
   const catName = (c) => (D.cats && D.cats[c]) || c;
   const byId = (id) => D.videos.find((v) => v.id === id);
   const escapeAttr = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+  const escapeHTML = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
   const isNew = (v) => {
     if (!v.date) return false;
@@ -50,7 +51,7 @@
         <span class="play">${playIcon}</span>
       </div>
       <div class="card-b">
-        <h3>${v.title}</h3>
+        <h3>${escapeHTML(v.title)}</h3>
         <div class="meta">
           <span class="chip">${catName(v.cat)}</span>
           <span class="date">${fmtDate(v.date)}</span>
@@ -65,7 +66,7 @@
     return `<a class="short-card" href="watch.html?v=${v.id}" data-search="${escapeAttr((v.title + ' ' + catName(v.cat)).toLowerCase())}">
       <img src="${thumb(v)}" onerror="this.src='${fb(v)}'" alt="${escapeAttr(v.title)}" loading="lazy">
       <span class="splay">${playIcon}</span>
-      <h4>${v.title}</h4>
+      <h4>${escapeHTML(v.title)}</h4>
     </a>`;
   }
 
@@ -169,7 +170,7 @@
             <img src="${thumb(v)}" onerror="this.src='${fb(v)}'" alt="${escapeAttr(v.title)}">
             <button class="bigplay" id="playbtn" aria-label="تشغيل">${playIcon}</button>
           </div>
-          <h1>${v.title}</h1>
+          <h1>${escapeHTML(v.title)}</h1>
           <div class="watch-meta">
             <span class="wm">${clockIcon}${fmtDur(v.len)}</span>
             <span class="wm">${fmtDate(v.date)}</span>
@@ -285,6 +286,18 @@
     }
   };
 
+  const goalIds = new Set(GOALS.map((g) => g.id));
+  Object.entries(D.cats || {}).forEach(([id, name]) => {
+    if (goalIds.has(id) || !D.videos.some((v) => v.kind === 'course' && v.cat === id)) return;
+    const letter = id === 'rust' ? 'Rs' : (name.length <= 3 ? name : name.slice(0, 2));
+    GOALS.push({ id, name, letter });
+    const ids = D.videos.filter((v) => v.kind === 'course' && v.cat === id)
+      .sort((a, b) => (a.date || '').localeCompare(b.date || ''))
+      .map((v) => v.id);
+    PLANS[id] = { zero: ids, some: ids, mid: ids };
+    goalIds.add(id);
+  });
+
   const fmt = (s) => {
     s = Math.round(s);
     const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60);
@@ -349,7 +362,7 @@
           <span class="ps-num">${i + 1}</span>
           <img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt="" loading="lazy">
           <span class="ps-body">
-            <b>${v.title}</b>
+            <b>${escapeHTML(v.title)}</b>
             <i>${dur(v.len)}${i === 0 ? ' · ابدأ من هنا' : ''}</i>
           </span>
         </a>`).join('') + `
