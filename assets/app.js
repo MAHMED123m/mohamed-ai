@@ -215,6 +215,7 @@
   const root = document.getElementById('wiz-body');
   if (!root) return;
   const D = window.DATA;
+  const escapeHTML = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   const by = (id) => D.videos.find((v) => v.id === id);
   const LEVELS = [
     { id: 'zero', name: 'مبتدئ خالص', desc: 'أول مرة أتعلم برمجة' },
