@@ -74,7 +74,6 @@
   const topicSlug = document.body.getAttribute('data-topic');
   const topicVideos = () => {
     if (!topicSlug) return [];
-    if (topicSlug === 'ai') return [byId('dJCcGjy3_V8')];
     return D.videos.filter((v) => v.kind === 'course' && v.cat === topicSlug)
       .sort((a, b) => (a.seq || 1) - (b.seq || 1));
   };
